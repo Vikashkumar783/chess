@@ -5,5 +5,5 @@
 //   DEFAULT_SERVER_URL: 'https://chesshub-api.onrender.com'
 // Leave empty ('') when serving frontend directly from the FastAPI backend.
 window.CHESSHUB_CONFIG = {
-    DEFAULT_SERVER_URL: ''
+    DEFAULT_SERVER_URL: 'https://chesshub-zc4m.onrender.com'
 };

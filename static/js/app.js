@@ -210,9 +210,15 @@ class ChessApp {
         }
     }
 
+    isLocalDevOrigin() {
+        const host = window.location.hostname;
+        const port = window.location.port;
+        return (host === '127.0.0.1' || host === 'localhost') && Boolean(port) && !window.Capacitor;
+    }
+
     getApiBase() {
         if (this.serverUrl) return this.serverUrl;
-        if (this.defaultServerUrl) return this.defaultServerUrl;
+        if (this.defaultServerUrl && !this.isLocalDevOrigin()) return this.defaultServerUrl;
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
             return '';
         }
@@ -225,7 +231,7 @@ class ChessApp {
 
     getWsUrl(roomId) {
         const query = `username=${encodeURIComponent(this.currentUser)}&time_control=${this.timeLimit}`;
-        const activeBase = this.serverUrl || this.defaultServerUrl;
+        const activeBase = this.serverUrl || (!this.isLocalDevOrigin() ? this.defaultServerUrl : '');
         if (activeBase) {
             const wsBase = activeBase.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
             return `${wsBase}/ws/room/${encodeURIComponent(roomId)}?${query}`;
