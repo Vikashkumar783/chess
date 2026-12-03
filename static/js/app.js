@@ -173,8 +173,10 @@ class ChessApp {
         this.draggedSquare = null;
         this.touchDragState = null;
         this.lastMove = null;
+        this.hintMove = null;
         this.isWaitingForBot = false;
         this.gameOverHandled = false;
+        this.boardTheme = localStorage.getItem('chess_board_theme') || 'classic';
         
         // Move Navigation / Stepper State
         this.historyStates = []; // Array of { fen, san, from, to }
@@ -199,10 +201,13 @@ class ChessApp {
         this.clockPingInterval = null;
 
         this.initDOM();
+        this.applyBoardTheme(this.boardTheme);
         this.registerServiceWorker();
+        if (window.chessAdMob) window.chessAdMob.init();
         this.loadUserProfile();
         this.setupEventListeners();
         this.startNewGame();
+        this.checkUrlRoomInvite();
 
         // Show Log In / Sign Up / Play as Guest prompt on initial visit if not signed in
         if (!this.authUser && !sessionStorage.getItem('chess_guest_chosen')) {
@@ -522,6 +527,20 @@ class ChessApp {
                     this.showToast(`Room Code: ${this.roomId}`);
                 }
             }
+        });
+
+        // Share Room Invite Link
+        const shareRoomBtn = document.getElementById('shareRoomBtn');
+        if (shareRoomBtn) {
+            shareRoomBtn.addEventListener('click', () => this.shareRoomInvite());
+        }
+
+        // Board Theme Selection
+        document.querySelectorAll('#boardThemeSelector .theme-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.applyBoardTheme(btn.dataset.theme || 'classic');
+                this.showToast(`Theme changed to ${btn.dataset.theme}`);
+            });
         });
 
         // Nav Tools: Flip Board (only rotates visual orientation)
@@ -961,6 +980,15 @@ class ChessApp {
         });
 
         // Game Actions
+        const hintBtn = document.getElementById('hintBtn');
+        if (hintBtn) {
+            hintBtn.addEventListener('click', () => this.requestHint());
+        }
+        const undoBtn = document.getElementById('undoBtn');
+        if (undoBtn) {
+            undoBtn.addEventListener('click', () => this.requestUndo());
+        }
+
         document.getElementById('resignBtn').addEventListener('click', async () => {
             if (this.game.game_over() || this.gameOverHandled) return;
             if (this.mode === 'multiplayer' && this.myColor === 'spectator') return;
@@ -1100,6 +1128,7 @@ class ChessApp {
         this.selectedSquare = null;
         this.draggedSquare = null;
         this.lastMove = null;
+        this.hintMove = null;
         this.isWaitingForBot = false;
         this.gameOverHandled = false;
         this.reviewIndex = null;
@@ -1171,6 +1200,11 @@ class ChessApp {
                 // Selected square highlight
                 if (this.selectedSquare === sq) {
                     squareEl.classList.add('selected');
+                }
+
+                // Best-move hint highlight
+                if (this.hintMove && (this.hintMove.from === sq || this.hintMove.to === sq)) {
+                    squareEl.classList.add('hint-square');
                 }
 
                 // King check highlight
@@ -1429,6 +1463,7 @@ class ChessApp {
         const move = this.game.move({ from, to, promotion });
         if (move) {
             this.selectedSquare = null;
+            this.hintMove = null;
             this.lastMove = move;
 
             // Audio cues
@@ -1925,6 +1960,10 @@ class ChessApp {
         desc.innerText = `Result: ${result} (${reason})`;
         modal.classList.remove('hidden');
 
+        if (window.chessAdMob) {
+            window.chessAdMob.onGameCompleted();
+        }
+
         // Backend WebSocket room already persists multiplayer matches & updates ELO.
         // In Bot mode, persist finished match from the client.
         if (this.mode === 'bot') {
@@ -2379,6 +2418,154 @@ class ChessApp {
             });
         } catch (e) {
             el.innerHTML = '<div class="loading-spinner">Error loading match history.</div>';
+        }
+    }
+
+    // ------------------------------------------
+    // Board Themes, Invite Share, Hint & Undo (Rewarded Ads)
+    // ------------------------------------------
+    applyBoardTheme(themeName = 'classic') {
+        const valid = ['classic', 'ocean', 'wood', 'midnight'];
+        const chosen = valid.includes(themeName) ? themeName : 'classic';
+        this.boardTheme = chosen;
+        localStorage.setItem('chess_board_theme', chosen);
+
+        if (chosen === 'classic') {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', chosen);
+        }
+
+        document.querySelectorAll('#boardThemeSelector .theme-chip').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.theme === chosen);
+        });
+    }
+
+    checkUrlRoomInvite() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = (params.get('room') || '').trim().toUpperCase();
+            if (!roomParam) return;
+            const joinInput = document.getElementById('joinRoomInput');
+            if (joinInput) joinInput.value = roomParam;
+            const friendBtn = document.getElementById('modeFriendBtn');
+            if (friendBtn) friendBtn.click();
+            this.mode = 'multiplayer';
+            this.roomId = roomParam;
+            this.connectWebSocket(roomParam);
+            this.showToast(`Joining room ${roomParam}...`);
+        } catch (e) {}
+    }
+
+    async shareRoomInvite() {
+        if (!this.roomId) {
+            this.showToast('Generate or join a room first', 'warn');
+            return;
+        }
+        const shareBase = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+            ? `${window.location.origin}${window.location.pathname}`
+            : (this.defaultServerUrl || 'https://chesshub-zc4m.onrender.com/');
+        const inviteUrl = `${shareBase}?room=${encodeURIComponent(this.roomId)}`;
+        const shareText = `Play Chess with me on ChessHub! Room: ${this.roomId}\n${inviteUrl}`;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'ChessHub Multiplayer Invite',
+                    text: `Join my ChessHub match (Room: ${this.roomId})`,
+                    url: inviteUrl
+                });
+                return;
+            } catch (e) {}
+        }
+
+        try {
+            await navigator.clipboard.writeText(shareText);
+            this.showToast('Invite link copied — share on WhatsApp!');
+        } catch (e) {
+            this.showToast(`Share code: ${this.roomId}`);
+        }
+    }
+
+    requestHint() {
+        if (this.mode !== 'bot') {
+            this.showToast('Hints are available in Play vs Bot mode only', 'warn');
+            return;
+        }
+        if (this.reviewIndex !== null || this.game.game_over() || this.gameOverHandled || this.isWaitingForBot) {
+            return;
+        }
+        if (this.game.turn() !== this.playerColor) {
+            this.showToast('Wait for your turn to get a hint', 'warn');
+            return;
+        }
+
+        const grantHint = async () => {
+            const fen = this.game.fen();
+            let best = null;
+            if (window.LocalChessEngine) {
+                best = window.LocalChessEngine.getBestMove(fen, 'master');
+            }
+            if (!best) {
+                try {
+                    const resp = await this.apiFetch('/api/bot/move', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fen, difficulty: 'master' })
+                    });
+                    if (resp.ok) best = await resp.json();
+                } catch (e) {}
+            }
+            if (best && best.from && best.to) {
+                this.hintMove = { from: best.from, to: best.to };
+                this.renderBoard();
+                this.showToast(`Hint: Try ${best.san || `${best.from} → ${best.to}`}`);
+            } else {
+                this.showToast('No hint available for this position', 'warn');
+            }
+        };
+
+        if (window.chessAdMob) {
+            window.chessAdMob.requestRewardedAction(grantHint, (msg) => this.showToast(msg));
+        } else {
+            grantHint();
+        }
+    }
+
+    requestUndo() {
+        if (this.mode !== 'bot') {
+            this.showToast('Undo is available in Play vs Bot mode only', 'warn');
+            return;
+        }
+        if (this.isWaitingForBot || this.game.game_over() || this.gameOverHandled) {
+            return;
+        }
+        const historyLen = this.game.history().length;
+        const pliesNeeded = (this.game.turn() === this.playerColor) ? 2 : 1;
+        if (historyLen < pliesNeeded) {
+            this.showToast('No moves to undo yet', 'warn');
+            return;
+        }
+
+        const performUndo = () => {
+            for (let i = 0; i < pliesNeeded; i++) {
+                this.game.undo();
+            }
+            this.selectedSquare = null;
+            this.hintMove = null;
+            this.rebuildHistoryStatesFromCurrentGame();
+            this.renderBoard();
+            this.updateMovesTable();
+            this.updateStatus();
+            this.updateCapturedPieces();
+            this.updateEvaluation();
+            this.showToast('Move undone');
+        };
+
+        if (window.chessAdMob) {
+            window.chessAdMob.requestRewardedAction(performUndo, (msg) => this.showToast(msg));
+        } else {
+            performUndo();
         }
     }
 }

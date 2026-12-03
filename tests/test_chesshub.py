@@ -76,6 +76,7 @@ def test_health_and_static_assets(live_server):
         "/privacy.html",
         "/css/style.css",
         "/js/config.js",
+        "/js/admob.js",
         "/js/chess.min.js",
         "/js/local-engine.js",
         "/js/app.js",

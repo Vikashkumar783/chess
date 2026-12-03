@@ -3,7 +3,7 @@
   "appName": "ChessHub",
   "webDir": "static",
   "server": {
-    "androidScheme": "http",
+    "androidScheme": "https",
     "cleartext": true
   },
   "android": {

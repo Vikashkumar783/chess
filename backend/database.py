@@ -2,6 +2,7 @@ import datetime
 import os
 import re
 from bson import ObjectId
+import certifi
 from pymongo import MongoClient
 import bcrypt
 
@@ -20,7 +21,10 @@ def _is_guest_or_bot(name: str) -> bool:
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "chess_platform")
 try:
-    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
+    client_kwargs = {"serverSelectionTimeoutMS": 5000}
+    if MONGO_URI.startswith("mongodb+srv://") or "mongodb.net" in MONGO_URI:
+        client_kwargs["tlsCAFile"] = certifi.where()
+    client = MongoClient(MONGO_URI, **client_kwargs)
     db = client[MONGO_DB_NAME]
     games_collection = db["games"]
     users_collection = db["users"]

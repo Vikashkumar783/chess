@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="apple-touch-icon" href="icons/icon-192.svg">
-    <link rel="stylesheet" href="css/style.css?v=3.1">
+    <link rel="stylesheet" href="css/style.css?v=3.2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Local chess.js & offline AI engine -->
@@ -173,6 +173,7 @@
                                 <div class="code-display">
                                     <span id="roomCodeText">CHESS-123</span>
                                     <button id="copyRoomBtn">Copy</button>
+                                    <button id="shareRoomBtn" title="Share Invite Link">Share</button>
                                 </div>
                                 <div class="room-status" id="roomStatusText">Waiting for friend to join...</div>
                             </div>
@@ -221,6 +222,8 @@
                     </div>
 
                     <div class="game-actions">
+                        <button class="action-btn" id="hintBtn" title="Get Best Move Hint">💡 Hint</button>
+                        <button class="action-btn" id="undoBtn" title="Undo Last Move (Bot Mode)">↩️ Undo</button>
                         <button class="action-btn" id="resignBtn" title="Resign Match">🏳️ Resign</button>
                         <button class="action-btn" id="offerDrawBtn" title="Offer Draw">🤝 Draw</button>
                         <button class="action-btn" id="newGameBtn" title="New Game">🔄 Rematch</button>
@@ -511,6 +514,15 @@
             <h2>App & Server Settings</h2>
             <p class="section-desc">Configure your backend server URL for Online Multiplayer, Auth & Leaderboard (leave blank to use default origin or offline Bot mode).</p>
             <div class="profile-input-group">
+                <label>Board Theme:</label>
+                <div class="theme-selector-grid" id="boardThemeSelector">
+                    <button type="button" class="theme-chip active" data-theme="classic">🟩 Classic</button>
+                    <button type="button" class="theme-chip" data-theme="ocean">🟦 Ocean</button>
+                    <button type="button" class="theme-chip" data-theme="wood">🟫 Wood</button>
+                    <button type="button" class="theme-chip" data-theme="midnight">⬛ Midnight</button>
+                </div>
+            </div>
+            <div class="profile-input-group">
                 <label>Backend Server URL (e.g. http://192.168.1.5:8000):</label>
                 <input type="url" id="serverUrlInput" placeholder="http://192.168.1.x:8000">
             </div>
@@ -530,6 +542,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <script src="js/config.js"></script>
-    <script src="js/app.js?v=3.1"></script>
+    <script src="js/admob.js"></script>
+    <script src="js/app.js?v=3.2"></script>
 </body>
 </html>

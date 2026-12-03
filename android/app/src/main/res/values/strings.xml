@@ -4,4 +4,6 @@
     <string name="title_activity_main">ChessHub</string>
     <string name="package_name">com.chesshub.app</string>
     <string name="custom_url_scheme">com.chesshub.app</string>
+    <!-- Replace with your real AdMob App ID before Play Store release -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

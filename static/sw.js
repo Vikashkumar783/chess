@@ -1,13 +1,14 @@
-const CACHE_NAME = 'chesshub-v2.2';
+const CACHE_NAME = 'chesshub-v2.3';
 const ASSETS_TO_CACHE = [
   './',
   './manifest.json',
   './privacy.html',
-  './css/style.css?v=3.1',
+  './css/style.css?v=3.2',
   './js/config.js',
+  './js/admob.js',
   './js/chess.min.js',
   './js/local-engine.js',
-  './js/app.js?v=3.1',
+  './js/app.js?v=3.2',
   './icons/icon-192.svg',
   './icons/icon-512.svg'
 ];
