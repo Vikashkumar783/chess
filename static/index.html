@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="apple-touch-icon" href="icons/icon-192.svg">
-    <link rel="stylesheet" href="css/style.css?v=3.2">
+    <link rel="stylesheet" href="css/style.css?v=3.3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Local chess.js & offline AI engine -->
@@ -172,8 +172,10 @@
                                 <label>Your Room Code:</label>
                                 <div class="code-display">
                                     <span id="roomCodeText">CHESS-123</span>
-                                    <button id="copyRoomBtn">Copy</button>
-                                    <button id="shareRoomBtn" title="Share Invite Link">Share</button>
+                                    <div class="code-actions">
+                                        <button id="copyRoomBtn">Copy</button>
+                                        <button id="shareRoomBtn" title="Share Invite Link">Share</button>
+                                    </div>
                                 </div>
                                 <div class="room-status" id="roomStatusText">Waiting for friend to join...</div>
                             </div>
