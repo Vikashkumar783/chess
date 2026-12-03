@@ -1,0 +1,17 @@
+{
+  "name": "chesshub-android",
+  "version": "2.1.0",
+  "description": "ChessHub Android & Web wrapper using Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#81b64c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ChessHub - Play Chess Online & Offline</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+    <link rel="stylesheet" href="css/style.css?v=3.1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Local chess.js & offline AI engine -->
+    <script src="js/chess.min.js"></script>
+    <script src="js/local-engine.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Navigation Bar -->
+        <header class="navbar">
+            <div class="brand">
+                <span class="pawn-icon">♟</span>
+                <h1>Chess<span>Hub</span></h1>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-tool-btn" id="flipBoardBtn" title="Flip Board Orientation">⤹ Flip</button>
+                <button class="nav-tool-btn active" id="toggleEvalBtn" title="Toggle Evaluation Bar">📊 Eval</button>
+                <button class="nav-tool-btn" id="toggleSoundBtn" title="Toggle Sound Effects">🔊 Sound</button>
+                <button class="nav-tool-btn" id="serverSettingsBtn" title="Backend Server & App Settings">⚙️</button>
+
+                <!-- Auth Buttons -->
+                <button class="nav-auth-btn" id="navLoginBtn">🔑 Log In / Sign Up</button>
+
+                <!-- Profile Badge (shown when logged in) -->
+                <div class="user-profile hidden" id="userProfileBtn" title="Click to view stats">
+                    <div class="avatar" id="navAvatar">V</div>
+                    <div class="user-meta">
+                        <span class="username" id="navUsername">Vikash</span>
+                        <span class="badge" id="navElo">1200 ELO</span>
+                    </div>
+                </div>
+
+                <button class="nav-tool-btn hidden" id="navLogoutBtn" title="Log Out">🚪 Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Arena -->
+        <main class="arena">
+            <!-- Left Side: Chessboard & Players -->
+            <section class="board-container">
+                <!-- Opponent Card -->
+                <div class="player-card opponent" id="opponentCard">
+                    <div class="player-info">
+                        <div class="player-avatar" id="opponentAvatar">🤖</div>
+                        <div>
+                            <div class="player-name" id="opponentName">Marko (Bot)</div>
+                            <div class="player-rating" id="opponentRating">Rating: 400</div>
+                        </div>
+                    </div>
+                    <div class="captured-container">
+                        <div class="captured-pieces" id="opponentCaptured"></div>
+                        <span class="material-diff" id="opponentDiff"></span>
+                    </div>
+                    <div class="clock" id="opponentClock">05:00</div>
+                </div>
+
+                <!-- Interactive Chessboard + Eval Bar -->
+                <div class="board-area">
+                    <!-- Real-time Eval Bar -->
+                    <div class="eval-bar-wrapper" id="evalBarWrapper">
+                        <div class="eval-bar">
+                            <div class="eval-fill-black" id="evalFillBlack"></div>
+                            <div class="eval-fill-white" id="evalFillWhite"></div>
+                        </div>
+                        <span class="eval-score" id="evalScoreText">0.0</span>
+                    </div>
+
+                    <!-- Chessboard Wrapper -->
+                    <div class="board-wrapper">
+                        <div class="chessboard" id="chessboard"></div>
+                    </div>
+                </div>
+
+                <!-- Self Card -->
+                <div class="player-card self" id="selfCard">
+                    <div class="player-info">
+                        <div class="player-avatar" id="selfAvatar">👤</div>
+                        <div>
+                            <div class="player-name" id="selfName">You (White)</div>
+                            <div class="player-rating" id="selfRating">Rating: 1200</div>
+                        </div>
+                    </div>
+                    <div class="captured-container">
+                        <div class="captured-pieces" id="selfCaptured"></div>
+                        <span class="material-diff" id="selfDiff"></span>
+                    </div>
+                    <div class="clock" id="selfClock">05:00</div>
+                </div>
+            </section>
+
+            <!-- Right Side: Sidebar Tabs & Controls -->
+            <aside class="sidebar">
+                <!-- Tabs Header -->
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="play">🎮 Play</button>
+                    <button class="tab-btn" data-tab="moves">📜 Moves</button>
+                    <button class="tab-btn" data-tab="chat">💬 Chat</button>
+                    <button class="tab-btn" data-tab="leaderboard">🏆 Top Players</button>
+                    <button class="tab-btn" data-tab="history">💾 History</button>
+                </div>
+
+                <!-- Tab 1: Play Options -->
+                <div class="tab-content active" id="tab-play">
+                    <div class="mode-selector">
+                        <button class="mode-btn active" id="modeBotBtn">🤖 Play vs Bot</button>
+                        <button class="mode-btn" id="modeFriendBtn">👥 Play with Friend</button>
+                    </div>
+
+                    <!-- Bot Setup Section -->
+                    <div class="panel-section" id="botConfigSection">
+                        <h3>Choose Bot Opponent</h3>
+                        <div class="bot-grid">
+                            <div class="bot-card active" data-bot="beginner" data-name="Marko" data-rating="400">
+                                <span class="bot-emoji">👦</span>
+                                <div class="bot-title">Marko</div>
+                                <div class="bot-level">Beginner (400)</div>
+                            </div>
+                            <div class="bot-card" data-bot="intermediate" data-name="Nelson" data-rating="1300">
+                                <span class="bot-emoji">🧙‍♂️</span>
+                                <div class="bot-title">Nelson</div>
+                                <div class="bot-level">Tactician (1300)</div>
+                            </div>
+                            <div class="bot-card" data-bot="master" data-name="Master AI" data-rating="2000">
+                                <span class="bot-emoji">🤖</span>
+                                <div class="bot-title">Master AI</div>
+                                <div class="bot-level">Master (2000)</div>
+                            </div>
+                        </div>
+
+                        <h3>Select Your Side</h3>
+                        <div class="side-selector">
+                            <button class="side-btn active" data-color="w">⚪ White</button>
+                            <button class="side-btn" data-color="random">🎲 Random</button>
+                            <button class="side-btn" data-color="b">⚫ Black</button>
+                        </div>
+
+                        <h3>Time Control</h3>
+                        <div class="time-selector">
+                            <button class="time-btn" data-time="60">1 Min (Bullet)</button>
+                            <button class="time-btn" data-time="180">3 Min (Blitz)</button>
+                            <button class="time-btn active" data-time="300">5 Min (Blitz)</button>
+                            <button class="time-btn" data-time="600">10 Min (Rapid)</button>
+                            <button class="time-btn" data-time="0">∞ No Timer</button>
+                        </div>
+
+                        <button class="cta-btn" id="startBotGameBtn">Start Bot Game</button>
+                    </div>
+
+                    <!-- Multiplayer Friend Setup Section -->
+                    <div class="panel-section hidden" id="friendConfigSection">
+                        <h3>Online Live Multiplayer</h3>
+                        <p class="section-desc">Create a room or enter a code to play real-time with a friend!</p>
+                        
+                        <div class="room-action-box">
+                            <button class="cta-btn secondary" id="createRoomBtn">Generate New Room</button>
+                            <div class="room-share hidden" id="roomShareBox">
+                                <label>Your Room Code:</label>
+                                <div class="code-display">
+                                    <span id="roomCodeText">CHESS-123</span>
+                                    <button id="copyRoomBtn">Copy</button>
+                                </div>
+                                <div class="room-status" id="roomStatusText">Waiting for friend to join...</div>
+                            </div>
+                        </div>
+
+                        <div class="divider"><span>OR JOIN EXISTING</span></div>
+
+                        <div class="join-box">
+                            <input type="text" id="joinRoomInput" placeholder="Enter Room Code (e.g. CHESS-892)">
+                            <button class="cta-btn" id="joinRoomBtn">Join Game</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Moves History & Controls -->
+                <div class="tab-content" id="tab-moves">
+                    <div class="game-status-banner" id="gameStatusBanner">
+                        <span class="status-indicator live"></span>
+                        <span id="gameStatusText">Game ready to start</span>
+                    </div>
+
+                    <div class="review-banner hidden" id="reviewBanner">
+                        <span>Reviewing past move</span>
+                        <button id="returnLiveBtn">Return to Live</button>
+                    </div>
+
+                    <div class="moves-table-container">
+                        <table class="moves-table" id="movesTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>White</th>
+                                    <th>Black</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movesBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Interactive Move Stepper Navigation -->
+                    <div class="stepper-controls">
+                        <button class="stepper-btn" id="stepStartBtn" title="First Move">⏮</button>
+                        <button class="stepper-btn" id="stepPrevBtn" title="Previous Move">◀</button>
+                        <button class="stepper-btn" id="stepNextBtn" title="Next Move">▶</button>
+                        <button class="stepper-btn" id="stepLiveBtn" title="Latest Move">⏭</button>
+                    </div>
+
+                    <div class="game-actions">
+                        <button class="action-btn" id="resignBtn" title="Resign Match">🏳️ Resign</button>
+                        <button class="action-btn" id="offerDrawBtn" title="Offer Draw">🤝 Draw</button>
+                        <button class="action-btn" id="newGameBtn" title="New Game">🔄 Rematch</button>
+                        <button class="action-btn" id="copyPgnBtn" title="Copy PGN">📋 PGN</button>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Live In-Game Chat -->
+                <div class="tab-content" id="tab-chat">
+                    <h3>💬 Match Chat</h3>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-hint">Chat with your opponent in multiplayer games!</div>
+                        </div>
+                        <div class="chat-input-bar">
+                            <input type="text" id="chatInput" placeholder="Type a message..." maxlength="140">
+                            <button id="sendChatBtn">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Leaderboard -->
+                <div class="tab-content" id="tab-leaderboard">
+                    <div class="tab-subhead">
+                        <h3>🏆 ELO Leaderboard</h3>
+                        <button class="refresh-sub-btn" id="refreshLeaderboardBtn">↻ Refresh</button>
+                    </div>
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <div class="loading-spinner">Loading players...</div>
+                    </div>
+                </div>
+
+                <!-- Tab 5: Game History -->
+                <div class="tab-content" id="tab-history">
+                    <div class="tab-subhead">
+                        <h3>💾 Saved Matches</h3>
+                        <button class="refresh-sub-btn" id="refreshHistoryBtn">↻ Refresh</button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="loading-spinner">Loading matches...</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Pawn Promotion Modal -->
+    <div class="modal-overlay hidden" id="promotionModal">
+        <div class="promotion-dialog">
+            <h3>Choose Promotion Piece</h3>
+            <div class="promotion-choices" id="promotionChoices">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-overlay hidden" id="gameOverModal">
+        <div class="game-over-dialog">
+            <div class="game-over-icon" id="gameOverIcon">🏆</div>
+            <h2 id="gameOverTitle">Checkmate!</h2>
+            <p id="gameOverDesc">White wins the match by checkmate.</p>
+            <div class="modal-actions">
+                <button class="cta-btn" id="rematchBtn">Play Again</button>
+                <button class="cta-btn secondary" id="closeModalBtn">Review Board</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div class="modal-overlay hidden" id="userProfileModal">
+        <div class="profile-dialog">
+            <h2>Player Profile</h2>
+            <div class="profile-input-group">
+                <label>Username:</label>
+                <input type="text" id="usernameInput" maxlength="20" placeholder="Enter username">
+            </div>
+            <div class="profile-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Rating</div>
+                    <div class="stat-value highlight" id="profileElo">1200</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Matches</div>
+                    <div class="stat-value" id="profileTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Wins</div>
+                    <div class="stat-value" id="profileWins">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Losses</div>
+                    <div class="stat-value" id="profileLosses">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Draws</div>
+                    <div class="stat-value" id="profileDraws">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Win Rate</div>
+                    <div class="stat-value" id="profileWinrate">0%</div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="cta-btn" id="saveProfileBtn">Save Profile</button>
+                <button class="cta-btn secondary" id="closeProfileModalBtn">Close</button>
+            </div>
+            <div class="danger-zone hidden" id="deleteAccountSection">
+                <div class="danger-zone-title">Danger Zone</div>
+                <p class="section-desc">Permanently delete your account, stats, and login credentials.</p>
+                <div class="profile-input-group">
+                    <input type="password" id="deleteAccountPassword" placeholder="Enter password to confirm deletion" autocomplete="current-password">
+                </div>
+                <button class="cta-btn danger" id="deleteAccountBtn">Delete Account Permanently</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draw Offer Modal -->
+    <div class="modal-overlay hidden" id="drawOfferModal">
+        <div class="game-over-dialog">
+            <div class="game-over-icon">🤝</div>
+            <h2>Draw Offered</h2>
+            <p id="drawOfferDesc">Your opponent has offered a draw. Do you accept?</p>
+            <div class="modal-actions">
+                <button class="cta-btn" id="acceptDrawBtn">Accept Draw</button>
+                <button class="cta-btn secondary" id="declineDrawBtn">Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chess.com Style Authentication Modal -->
+    <div class="modal-overlay hidden" id="authModal">
+        <div class="chess-auth-modal">
+            <!-- Modal Header with Logo -->
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <span class="pawn-icon">♟</span>
+                    <h2>Chess<span>Hub</span></h2>
+                </div>
+                <button type="button" class="auth-close-x" id="closeAuthModalBtn">✕</button>
+            </div>
+
+            <!-- Mode Switcher (Log In / Sign Up) -->
+            <div class="auth-mode-switch">
+                <button type="button" class="auth-switch-tab active" id="tabLoginBtn">Log In</button>
+                <button type="button" class="auth-switch-tab" id="tabRegisterBtn">Sign Up Free</button>
+            </div>
+
+            <!-- Notification Banner -->
+            <div class="auth-alert hidden" id="authAlert"></div>
+
+            <!-- ================= LOG IN SECTION ================= -->
+            <div id="loginForm" class="auth-body">
+                <div class="input-card">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="loginUsername" placeholder="Username or Email" autocomplete="username">
+                </div>
+
+                <div class="input-card">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+                    <button type="button" class="toggle-pw-btn" id="toggleLoginPwBtn" title="Show/Hide Password">👁️</button>
+                </div>
+
+                <div class="login-meta-row">
+                    <label class="remember-checkbox">
+                        <input type="checkbox" id="rememberMeCheckbox" checked>
+                        <span>Remember me</span>
+                    </label>
+                </div>
+
+                <button type="button" class="chess-cta-btn" id="submitLoginBtn">Log In</button>
+
+                <div class="auth-bottom-text">
+                    New to ChessHub? <a href="#" id="linkToRegister">Sign up - it's free!</a>
+                </div>
+            </div>
+
+            <!-- ================= SIGN UP SECTION (Chess.com Onboarding) ================= -->
+            <div id="registerForm" class="auth-body hidden">
+                <!-- Skill Level Selector (Chess.com Onboarding) -->
+                <div class="auth-step-heading">
+                    <span class="step-badge">1</span>
+                    <span>What is your chess skill level?</span>
+                </div>
+                <div class="skill-levels-grid">
+                    <div class="skill-card" data-skill="new">
+                        <span class="skill-emoji">🐣</span>
+                        <div class="skill-info">
+                            <div class="skill-title">New to Chess</div>
+                            <div class="skill-desc">Learning rules (800)</div>
+                        </div>
+                    </div>
+                    <div class="skill-card active" data-skill="beginner">
+                        <span class="skill-emoji">♟️</span>
+                        <div class="skill-info">
+                            <div class="skill-title">Beginner</div>
+                            <div class="skill-desc">Know rules & basics (1200)</div>
+                        </div>
+                    </div>
+                    <div class="skill-card" data-skill="intermediate">
+                        <span class="skill-emoji">⚔️</span>
+                        <div class="skill-info">
+                            <div class="skill-title">Intermediate</div>
+                            <div class="skill-desc">Tactical player (1500)</div>
+                        </div>
+                    </div>
+                    <div class="skill-card" data-skill="advanced">
+                        <span class="skill-emoji">👑</span>
+                        <div class="skill-info">
+                            <div class="skill-title">Advanced</div>
+                            <div class="skill-desc">Master level play (1800)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avatar Selection -->
+                <div class="auth-step-heading">
+                    <span class="step-badge">2</span>
+                    <span>Choose your chess avatar</span>
+                </div>
+                <div class="avatar-choices-row">
+                    <span class="avatar-opt active" data-avatar="♟️">♟️</span>
+                    <span class="avatar-opt" data-avatar="🐴">🐴</span>
+                    <span class="avatar-opt" data-avatar="👑">👑</span>
+                    <span class="avatar-opt" data-avatar="🧙‍♂️">🧙‍♂️</span>
+                    <span class="avatar-opt" data-avatar="🤖">🤖</span>
+                    <span class="avatar-opt" data-avatar="🦁">🦁</span>
+                </div>
+
+                <!-- Credentials -->
+                <div class="auth-step-heading">
+                    <span class="step-badge">3</span>
+                    <span>Account Details</span>
+                </div>
+
+                <div class="input-card">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="regUsername" placeholder="Username (min 3 chars)" autocomplete="username">
+                    <span class="username-feedback" id="regUsernameFeedback"></span>
+                </div>
+
+                <div class="input-card">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="regEmail" placeholder="Email (optional)" autocomplete="email">
+                </div>
+
+                <div class="input-card">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="regPassword" placeholder="Choose Password (min 4 chars)" autocomplete="new-password">
+                    <button type="button" class="toggle-pw-btn" id="toggleRegPwBtn" title="Show/Hide Password">👁️</button>
+                </div>
+
+                <div class="input-card">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm Password" autocomplete="new-password">
+                </div>
+
+                <button type="button" class="chess-cta-btn" id="submitRegisterBtn">Create Free Account</button>
+
+                <div class="auth-bottom-text">
+                    Already have an account? <a href="#" id="linkToLogin">Log In</a>
+                </div>
+            </div>
+
+            <div class="auth-separator"><span>OR</span></div>
+            <button type="button" class="chess-guest-btn" id="continueGuestBtn">🎮 Play as Guest</button>
+        </div>
+    </div>
+
+    <!-- Reusable Confirm Modal (replaces native confirm() for mobile/WebView) -->
+    <div class="modal-overlay hidden" id="confirmModal">
+        <div class="game-over-dialog">
+            <div class="game-over-icon" id="confirmIcon">❓</div>
+            <h2 id="confirmTitle">Confirm Action</h2>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="cta-btn" id="confirmOkBtn">Yes</button>
+                <button class="cta-btn secondary" id="confirmCancelBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server / Android Connection Settings Modal -->
+    <div class="modal-overlay hidden" id="serverSettingsModal">
+        <div class="profile-dialog">
+            <h2>App & Server Settings</h2>
+            <p class="section-desc">Configure your backend server URL for Online Multiplayer, Auth & Leaderboard (leave blank to use default origin or offline Bot mode).</p>
+            <div class="profile-input-group">
+                <label>Backend Server URL (e.g. http://192.168.1.5:8000):</label>
+                <input type="url" id="serverUrlInput" placeholder="http://192.168.1.x:8000">
+            </div>
+            <div class="server-status-pill" id="serverStatusPill">Checking server connection...</div>
+            <div class="modal-actions">
+                <button class="cta-btn" id="saveServerUrlBtn">Save & Test</button>
+                <button class="cta-btn secondary" id="resetServerUrlBtn">Use Default</button>
+                <button class="cta-btn secondary" id="closeServerSettingsBtn">Close</button>
+            </div>
+            <div class="auth-bottom-text" style="margin-top: 14px;">
+                <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy &amp; Account Deletion Info</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js?v=3.1"></script>
+</body>
+</html>
