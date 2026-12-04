@@ -210,7 +210,11 @@ class ChessApp {
         this.checkUrlRoomInvite();
 
         // Show Log In / Sign Up / Play as Guest prompt on initial visit if not signed in
-        if (!this.authUser && !sessionStorage.getItem('chess_guest_chosen')) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const isGuestDemo = urlParams.get('guest') === '1' || urlParams.get('demo') === '1';
+        if (isGuestDemo) {
+            sessionStorage.setItem('chess_guest_chosen', '1');
+        } else if (!this.authUser && !sessionStorage.getItem('chess_guest_chosen')) {
             this.openAuthModal();
         }
     }
