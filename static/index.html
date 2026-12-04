@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="apple-touch-icon" href="icons/icon-192.svg">
-    <link rel="stylesheet" href="css/style.css?v=3.5">
+    <link rel="stylesheet" href="css/style.css?v=3.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Local chess.js & offline AI engine -->
@@ -28,13 +28,13 @@
             </div>
 
             <div class="nav-controls">
-                <button class="nav-tool-btn" id="flipBoardBtn" title="Flip Board Orientation">⤹ Flip</button>
-                <button class="nav-tool-btn active" id="toggleEvalBtn" title="Toggle Evaluation Bar">📊 Eval</button>
-                <button class="nav-tool-btn" id="toggleSoundBtn" title="Toggle Sound Effects">🔊 Sound</button>
+                <button class="nav-tool-btn" id="flipBoardBtn" title="Flip Board Orientation">⤹ <span class="nav-label">Flip</span></button>
+                <button class="nav-tool-btn active" id="toggleEvalBtn" title="Toggle Evaluation Bar">📊 <span class="nav-label">Eval</span></button>
+                <button class="nav-tool-btn" id="toggleSoundBtn" title="Toggle Sound Effects">🔊 <span class="nav-label">Sound</span></button>
                 <button class="nav-tool-btn" id="serverSettingsBtn" title="Backend Server & App Settings">⚙️</button>
 
                 <!-- Auth Buttons -->
-                <button class="nav-auth-btn" id="navLoginBtn">🔑 Log In / Sign Up</button>
+                <button class="nav-auth-btn" id="navLoginBtn">🔑 <span class="nav-label">Log In / Sign Up</span><span class="nav-label-short">Log In</span></button>
 
                 <!-- Profile Badge (shown when logged in) -->
                 <div class="user-profile hidden" id="userProfileBtn" title="Click to view stats">
@@ -45,7 +45,7 @@
                     </div>
                 </div>
 
-                <button class="nav-tool-btn hidden" id="navLogoutBtn" title="Log Out">🚪 Logout</button>
+                <button class="nav-tool-btn hidden" id="navLogoutBtn" title="Log Out">🚪 <span class="nav-label">Logout</span></button>
             </div>
         </header>
 
@@ -545,6 +545,6 @@
 
     <script src="js/config.js"></script>
     <script src="js/admob.js"></script>
-    <script src="js/app.js?v=3.4"></script>
+    <script src="js/app.js?v=3.6"></script>
 </body>
 </html>

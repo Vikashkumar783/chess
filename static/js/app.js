@@ -570,7 +570,9 @@ class ChessApp {
         const soundBtn = document.getElementById('toggleSoundBtn');
         soundBtn.addEventListener('click', () => {
             sounds.muted = !sounds.muted;
-            soundBtn.innerText = sounds.muted ? '🔇 Mute' : '🔊 Sound';
+            soundBtn.innerHTML = sounds.muted
+                ? '🔇 <span class="nav-label">Mute</span>'
+                : '🔊 <span class="nav-label">Sound</span>';
             soundBtn.classList.toggle('active', !sounds.muted);
         });
 
